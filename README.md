@@ -56,8 +56,8 @@ This is a small set for tracking my own changes, not a benchmark.
 
 - **Cosine distance helped.** Switching Chroma from L2 to cosine moved hit@1 from 9 to 10
   with the same key.
-- **Embedding task prefixes did not help.** Adding nomic-embed-text's task prefixes
-  (document/query) left hit@1 unchanged and dropped hit@3, so they were removed.
+- **Embedding task prefixes did not help.** Adding nomic-embed-text's recommended task
+  prefixes left hit@1 unchanged and dropped hit@3, so they were removed.
 - **The "Boxed Warning" label fixed a vocabulary gap, but it is tuned on the test set.**
   The boxed-warning section's title never says "boxed warning", so the question missed.
   Adding the label to the embedded text fixed it (hit@1 11/12), but I chose this fix after
@@ -80,8 +80,8 @@ This is a small set for tracking my own changes, not a benchmark.
 
 ## Disclosures
 
-- **Two answer-key revisions.** Revision 1 loosened an overly strict key on the 2023
-  label. Revision 2 updated fragments after the 2026 label renamed sections. Both were made
+- **Two answer-key revisions.** Revision 1 relaxed the acceptable fragments on the
+  2023 label after seeing results. Revision 2 updated fragments after the 2026 label renamed sections. Both were made
   after seeing results.
 - **Boxed Warning fix.** Chosen after a seen question failed (see Findings), so the hit@1 11/12
   on that row is optimistic.
