@@ -20,6 +20,8 @@ is retrieved.
 | Current label (`data/mounjaro-spl.xml`) | version 41, effective 2026-11-16 |
 | Earlier label (`data/mounjaro-spl_2023-v11.xml`) | version 11, effective 2023-09-22 |
 
+The XML files are the manufacturer's FDA-submitted labeling, obtained from
+[DailyMed](https://dailymed.nlm.nih.gov/dailymed/) (U.S. National Library of Medicine).
 Values are read from `setId`, `versionNumber` and `effectiveTime` in the XML files.
 The index is a snapshot of one label version; it does not track later DailyMed updates.
 The 2023 file is kept only to reproduce the label-update rows below.
@@ -58,29 +60,37 @@ This is a small set for tracking my own changes, not a benchmark.
   (document/query) left hit@1 unchanged and dropped hit@3, so they were removed.
 - **The "Boxed Warning" label fixed a vocabulary gap, but it is tuned on the test set.**
   The boxed-warning section's title never says "boxed warning", so the question missed.
-  Adding the label to the embedded text fixed it, but I chose this fix after seeing that
-  question fail.
+  Adding the label to the embedded text fixed it (hit@1 11/12), but I chose this fix after
+  seeing that question fail.
 - **A label update broke the answer key far more than retrieval.** On the 2026 label,
   hit@3 fell to 9/12 mainly because sections were renamed and the old key fragments no
-  longer matched. Updating the key (revision 2) restored 11/12 and 12/12.
+  longer matched. Updating the key (revision 2) restored hit@1 11/12, hit@3 12/12.
 - **Hub chunks outrank detail chunks.** Broad chunks such as Section 17 (Patient
   Counseling) and the Medication Guide mention many topics and often rank above the
   specific section that holds the detail.
-- **The NAION held-out question hits at rank 2.** It ranks behind a retinopathy-related
-  counseling chunk. I left this alone on purpose so the held-out question stays held out.
+- **The NAION held-out question hits at rank 2.** It ranks behind an untitled Section 17
+  chunk whose entire text is the heading "Diabetic Retinopathy Complications in Patients
+  with a History of Diabetic Retinopathy". I left this alone on purpose so the held-out
+  question stays held out.
+- **Excluding package-label chunks only shrinks the store.** The 24 package-label chunks
+  (LOINC 51945-4) were dropped from the index. Scores and distances were identical.
+- **Naming untitled chunks from their first line hurt.** It gave Section 17 counseling
+  chunks real titles, which made them outrank the specific section on the pregnancy
+  question (hit@1 11 → 10), so I reverted it.
 
 ## Disclosures
 
 - **Two answer-key revisions.** Revision 1 loosened an overly strict key on the 2023
   label. Revision 2 updated fragments after the 2026 label renamed sections. Both were made
   after seeing results.
-- **Boxed Warning fix.** Chosen after a seen question failed (see Findings), so the 11/12
+- **Boxed Warning fix.** Chosen after a seen question failed (see Findings), so the hit@1 11/12
   on that row is optimistic.
 - **Truncation.** Two chunks (the Medication Guide and the KwikPen Instructions for Use)
   exceed the embedding model's input limit and are embedded from their first 6,000
   characters only. They are flagged with `truncated: true` in Chroma metadata.
 - **Held-out question.** The 13th question (vision loss / NAION, Section 5.9) was added
-  after the other 12 and not used for any tuning.
+  after the other 12 and was not used to choose any change. Two later experiments
+  (package-label exclusion, first-line titles) were also scored on it. Neither improved it.
 
 ## Limitations
 
@@ -90,6 +100,8 @@ This is a small set for tracking my own changes, not a benchmark.
   the final setup found 12/13 hits matched on the section path; the one text-only match
   ("miss a dose") is a Section 17 counseling chunk that does contain the missed-dose
   instructions, not a cross-reference.
+- **Keys depend on section titles.** A label update can break the evaluation without
+  changing retrieval, as happened with the 2026 label.
 - **Snapshot.** The index reflects label v41 only.
 - **No generation or faithfulness evaluation yet.** Retrieval quality only.
 - **The scripts reproduce only the final setup**: cosine distance, "Boxed Warning" label
