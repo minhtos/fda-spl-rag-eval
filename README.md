@@ -138,6 +138,13 @@ This is a small set for tracking my own changes, not a benchmark.
 
 `earlier-experiments/` holds warm-up scripts from before this pipeline; see its README.
 
+## License
+
+The code in this repository is released under the MIT License (see LICENSE).
+The DailyMed label files in data/ are the manufacturer's FDA-submitted labeling,
+obtained from DailyMed; they are included for reproducibility and are not covered
+by this license.
+
 ## Disclaimer
 
 Not medical advice. This is an educational project; consult the official label and a
